@@ -25,8 +25,7 @@ Fontpreview-TUI is a terminal base font preview shell script inspired by Fontpre
   
 • Local (User)
 
-    sudo make local_install
-
+    make local_install
 # Uninstallation
 
 • Global (System)
@@ -35,8 +34,7 @@ Fontpreview-TUI is a terminal base font preview shell script inspired by Fontpre
   
 • Local (User)
 
-    sudo make local_uninstall
-  
+    make local_uninstall   
 # Configuration
 
 Since it is a shell script you just need to edit it directly.
