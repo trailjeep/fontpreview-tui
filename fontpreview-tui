@@ -1,0 +1,91 @@
+#!/bin/sh
+
+# Terminate uberzug process.
+cleanup() {
+  ueberzugpp cmd -s "$SOCKET" -a exit
+}
+
+# Call the cleanup function if some of the following actions happen.
+trap cleanup HUP INT QUIT TERM EXIT
+
+# Checkig if needed dependencies are installed
+function check_dependencies(){
+  dependencies=(xclip magick fzf ueberzugpp)
+  for dependency in "${dependencies[@]}"; do
+    type -p "$dependency" &>/dev/null || {
+      printf "\n\x1b[1;2;31mError: Missing dependency\n\x1b[0mCould not find \x1b[1;3m'%s'\x1b[0m, is it installed?\n\n" "$dependency" >&2
+      exit 1
+    }
+  done
+}
+
+main(){
+
+  # Call function to verify if dependencies are installed
+  check_dependencies
+
+  # PATHS
+  UEBERZUG_TMP_DIR="/tmp"
+  PREVIEW_PATH="$HOME/.cache/fontpreview"
+
+  # Default values
+  SEARCH_PROMPT="❯ "
+  SIZE=1000x1000
+  POSITION="+0+0"
+  FONT_SIZE=45
+  FG_COLOR="#000000"
+  BG_COLOR="#ffffff"
+
+  # Text to display
+  numbers="1234567890"
+  symbols="!@#$\%^&*()-_+=\{\}[]\\|:;\"<>,.?/~\`´"
+  uppercase_latin_alphabet="ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+  lowercase_latin_alphabet="abcdefghijklmnopqrstuvwxyz"
+  uppercase_greek_alphabet="ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩ"
+  lowercase_greek_alphabet="αβγδεζηθικλμνξοπρστυφχψω"
+  PREVIEW_TEXT="{}\n\n${numbers}\n${symbols}\n${uppercase_latin_alphabet}\n${lowercase_latin_alphabet}\n${uppercase_greek_alphabet}\n${lowercase_greek_alphabet}"
+
+
+  # Create a file in tmp with a new UUID value
+  UB_PID_FILE="$UEBERZUG_TMP_DIR/.$(uuidgen)"
+
+  # Create a layer to display images on the terminal.
+  ueberzugpp layer --no-stdin --silent --use-escape-codes --pid-file "$UB_PID_FILE"
+
+  # Store the Ueberzug Process ID
+  UB_PID=$(cat "$UB_PID_FILE")
+
+  # Create unix socket for the uberzug process
+  export SOCKET="$UEBERZUG_TMP_DIR"/ueberzugpp-"$UB_PID".socket
+
+
+  # If preview path does not exist creat it!
+  if [ ! -d "$PREVIEW_PATH" ]; then
+    mkdir $PREVIEW_PATH
+  fi
+
+  # Run fzf with preview
+  font=$(magick -list font | awk -F: '/^[ ]*Font: /{print substr($NF,2)}' | fzf --prompt="$SEARCH_PROMPT" --preview="
+    FONT={}
+    FILE="$PREVIEW_PATH/{}.png"
+    
+    # Determine the x position for the image to be drawn
+    X=\$((\$(tput cols) / 2 + 2))
+    
+    # Determine the size of the image to be drawn
+    [ -z \"\$FZF_PREVIEW_COLUMNS\" ] && max_width=\$((\$(tput cols) - 8)) || max_width=\$FZF_PREVIEW_COLUMNS
+    [ -z \"\$FZF_PREVIEW_LINES\" ] && max_height=\$((\$(tput lines) - 8)) || max_height=\$FZF_PREVIEW_LINES
+
+    magick -size $SIZE xc:'$BG_COLOR' -gravity center -pointsize $FONT_SIZE -font \$FONT -fill '$FG_COLOR' -annotate +0+0 '$PREVIEW_TEXT' -flatten \$FILE
+    ueberzugpp cmd -s $SOCKET -i fzfpreview -a add -x \$X -y '1' --max-width \$max_width --max-height \$max_height -f \$FILE
+  ")
+
+
+  # Exit ueberzugpp layer
+  ueberzugpp cmd -s "$SOCKET" -a exit
+
+	printf "$font" | xclip -selection clipboard
+  printf "• %s (Copied to clipboard)\n\n" $font
+}
+
+main
