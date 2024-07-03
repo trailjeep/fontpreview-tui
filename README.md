@@ -43,20 +43,20 @@ Since it is a shell script you just need to edit it directly.
 
 # FAQ
 
-- I have made some changes in text and colors, why isn't showing?
+### I have made some changes in text and colors, why isn't showing?
 
 It is probably related to the way uberzugpp works, try to go to the .cache/ueberzugpp/ directory and delete
 all the files inside related to the fonts or delete just them all, ueberzugpp will generate them again.
 
-- Why some symbols don't show on some fonts?
+### Why some symbols don't show on some fonts?
 
 I believe its because those symbols are not defined in those fonts.
 
-- Why does eveythin brakes when the windows resize?
+### Why does eveythin brakes when the windows resize?
 
 I am having some problems detecting the signal of windows changes. It is on the TODO list.
 
-- I have installed it locally why does it says the command was not found?
+### I have installed it locally why does it says the command was not found?
 
 Make sure that the path you gave is in your shell paths.
 
