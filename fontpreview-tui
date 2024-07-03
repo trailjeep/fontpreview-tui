@@ -32,18 +32,19 @@ main(){
   SEARCH_PROMPT="❯ "
   SIZE=1000x1000
   POSITION="+0+0"
-  FONT_SIZE=45
+  FONT_SIZE=40
   FG_COLOR="#000000"
   BG_COLOR="#ffffff"
 
   # Text to display
-  numbers="1234567890"
-  symbols="!@#$\%^&*()-_+=\{\}[]\\|:;\"<>,.?/~\`´"
-  uppercase_latin_alphabet="ABCDEFGHIJKLMNOPQRSTUVWXYZ"
-  lowercase_latin_alphabet="abcdefghijklmnopqrstuvwxyz"
-  uppercase_greek_alphabet="ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩ"
+  currencies="₿$€₣₺₱£₽₹₩¥"
   lowercase_greek_alphabet="αβγδεζηθικλμνξοπρστυφχψω"
-  PREVIEW_TEXT="{}\n\n${numbers}\n${symbols}\n${uppercase_latin_alphabet}\n${lowercase_latin_alphabet}\n${uppercase_greek_alphabet}\n${lowercase_greek_alphabet}"
+  lowercase_latin_alphabet="abcdefghijklmnopqrstuvwxyz"
+  numbers="1234567890"
+  symbols="!@#\%^&*()-_+=\{\}[]\\|:;\"<>,.?/~\`´"
+  uppercase_greek_alphabet="ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩ"
+  uppercase_latin_alphabet="ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+  PREVIEW_TEXT="{}\n\n${numbers}\n${uppercase_latin_alphabet}\n${lowercase_latin_alphabet}\n${uppercase_greek_alphabet}\n${lowercase_greek_alphabet}\n${currencies}\n${symbols}"
 
 
   # Create a file in tmp with a new UUID value
@@ -83,9 +84,7 @@ main(){
 
   # Exit ueberzugpp layer
   ueberzugpp cmd -s "$SOCKET" -a exit
-
 	printf "$font" | xclip -selection clipboard
-  printf "• %s (Copied to clipboard)\n\n" $font
 }
 
 main
