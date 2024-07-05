@@ -1,5 +1,54 @@
 #!/bin/bash
 
+VERSION=0.2
+
+# Parse the arguments
+function parse_arguments(){
+
+  options=$(getopt -o hpv --long help,version,font-size:,bg-color:,fg-color:,preview-text: -- "$@")
+  eval set -- "$options"
+
+  [[ $? -ne 0 ]]  && echo "\x1b[1;31mError parsing arguments\x1b[0m" && exit 1
+
+  while true; do
+      case "$1" in
+          -h|--help) show_help && exit 0 ;;
+          --font-size) INPUT_FONT_SIZE=$2 ;;
+          --bg-color) INPUT_BG_COLOR=$2 ;;
+          --fg-color) INPUT_FG_COLOR=$2 ;;
+          -p|--preview-text) INPUT_PREVIEW_TEXT=$2 ;;
+          -v|--version) printf "fontpreview-tui \x1b[1;32m%s\x1b[0m\n" $VERSION && exit 0 ;;
+          --) break ;;
+      esac
+      shift
+  done
+
+}
+
+function show_help(){
+  printf "\n%s\n" "\
+  usage: fontpreview [-h] [--bg-color \"BG_COLOR\"] [--fg-color \"FG_COLOR\"]
+                     [--preview-text \"PREVIEW_TEXT\"] [--version]
+   
+  ███████╗ ██████╗ ███╗   ██╗████████╗██████╗ ██████╗ ███████╗██╗   ██╗██╗███████╗██╗    ██╗   ████████╗██╗   ██╗██╗
+  ██╔════╝██╔═══██╗████╗  ██║╚══██╔══╝██╔══██╗██╔══██╗██╔════╝██║   ██║██║██╔════╝██║    ██║   ╚══██╔══╝██║   ██║██║
+  █████╗  ██║   ██║██╔██╗ ██║   ██║   ██████╔╝██████╔╝█████╗  ██║   ██║██║█████╗  ██║ █╗ ██║█████╗██║   ██║   ██║██║
+  ██╔══╝  ██║   ██║██║╚██╗██║   ██║   ██╔═══╝ ██╔══██╗██╔══╝  ╚██╗ ██╔╝██║██╔══╝  ██║███╗██║╚════╝██║   ██║   ██║██║
+  ██║     ╚██████╔╝██║ ╚████║   ██║   ██║     ██║  ██║███████╗ ╚████╔╝ ██║███████╗╚███╔███╔╝      ██║   ╚██████╔╝██║
+  ╚═╝      ╚═════╝ ╚═╝  ╚═══╝   ╚═╝   ╚═╝     ╚═╝  ╚═╝╚══════╝  ╚═══╝  ╚═╝╚══════╝ ╚══╝╚══╝       ╚═╝    ╚═════╝ ╚═╝
+
+  Minimal command line tool that allows to visualize fonts inside the terminal and copy the selected font to the clipboard. 
+   
+  optional arguments:
+     -h, --help            show this help message and exit
+     --font-size           set font size
+     --bg-color            set background color of the font preview (hexadecimal)
+     --fg-color            set foreground color of the font preview (hexadecimal)
+     -p, --preview-text    set preview text that should be displayed in the font preview window
+     -v, --version         show the version of fontpreview-tui you are using
+  "
+}
+
 # Determine and set the terminal emulator
 get_terminal() {
   if [ -n "$KONSOLE_VERSION" ]; then terminal="konsole"                                                     # Passing  ✓
@@ -18,7 +67,7 @@ get_terminal() {
   echo $terminal
 }
 
-# Set the preview command for the specific terminal
+# Set the preview command for the current terminal
 function get_preview_command(){
 
   case "$TERMINAL" in
@@ -79,6 +128,8 @@ function get_preview_command(){
   echo $preview_command
 }
 
+
+
 # Terminate uberzug process.
 cleanup() {
   ueberzugpp cmd -s "$SOCKET" -a exit
@@ -106,41 +157,23 @@ function main(){
   # Call function to verify if dependencies are installed
   check_dependencies
 
+  # Terminal being used
   TERMINAL=$(get_terminal)
+
+  # Preview Command
   PREVIEW_CMD=$(get_preview_command)
-
-  echo $PREVIEW_CMD
-
-  if [[ $PREVIEW_CMD = ueberzugpp* ]] ; then
-    # Call the cleanup function if some of the following actions happen.
-    trap cleanup HUP INT QUIT TERM EXIT
-  fi
-
-
+  
   # PATHS
   UEBERZUG_TMP_DIR="/tmp"
-  PREVIEW_PATH="$HOME/.cache/fontpreview"
-
-  # Default values
-  SEARCH_PROMPT="❯ "
-  SIZE=1000x1000
-  POSITION="+0+0"
-  FONT_SIZE=40
-  FG_COLOR="#000000"
-  BG_COLOR="#ffffff"
-
-  # Text to display
-  currencies="₿$€₣₺₱£₽₹₩¥"
-  lowercase_greek_alphabet="αβγδεζηθικλμνξοπρστυφχψω"
-  lowercase_latin_alphabet="abcdefghijklmnopqrstuvwxyz"
-  numbers="1234567890"
-  symbols="!@#%%^&*()-_+=\{\}[]\\|:;\"<>,.?/~\`´"
-  uppercase_greek_alphabet="ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩ"
-  uppercase_latin_alphabet="ABCDEFGHIJKLMNOPQRSTUVWXYZ"
-  PREVIEW_TEXT="{}\n\n${numbers}\n${uppercase_latin_alphabet}\n${lowercase_latin_alphabet}\n${uppercase_greek_alphabet}\n${lowercase_greek_alphabet}\n${currencies}\n${symbols}"
+  PREVIEW_PATH=$(mktemp -d --tmpdir=/tmp fontpreviews_${USER}.XXXXXXXX)
 
 
+  # Check if uberzug will be used.
   if [[ $PREVIEW_CMD = ueberzugpp* ]] ; then
+    
+    # Call the cleanup function if some of the following actions happen.
+    trap cleanup HUP INT QUIT TERM EXIT
+    
     # Create a file in tmp with a new UUID value
     UB_PID_FILE="$UEBERZUG_TMP_DIR/.$(uuidgen)"
 
@@ -152,13 +185,9 @@ function main(){
 
     # Create unix socket for the uberzug process
     export SOCKET="$UEBERZUG_TMP_DIR"/ueberzugpp-"$UB_PID".socket
+
   fi
 
-
-  # If preview path does not exist creat it!
-  if [ ! -d "$PREVIEW_PATH" ]; then
-    mkdir $PREVIEW_PATH
-  fi
 
   # Run fzf with preview
   font=$(magick -list font | awk -F: '/^[ ]*Font: /{print substr($NF,2)}' | fzf --prompt="$SEARCH_PROMPT" --preview="
@@ -174,7 +203,6 @@ function main(){
 
     magick -size $SIZE xc:'$BG_COLOR' -gravity center -pointsize $FONT_SIZE -font \$FONT -fill '$FG_COLOR' -annotate +0+0 '$PREVIEW_TEXT' -flatten \$FILE
     $PREVIEW_CMD
-    # ueberzugpp cmd -s $SOCKET -i fzfpreview -a add -x \$X -y '1' --max-width \$max_width --max-height \$max_height -f \$FILE
   ")
 
 
@@ -182,7 +210,39 @@ function main(){
   if [[ $PREVIEW_CMD = ueberzugpp* ]] ; then
     ueberzugpp cmd -s "$SOCKET" -a exit
   fi
+
+  # Get font to clipboard
 	printf "$font" | xclip -selection clipboard
 }
 
+function set_defaults(){
+  
+  # Default values
+  SEARCH_PROMPT="Font > "
+  SIZE=1000x1000
+  FONT_SIZE=40
+  FG_COLOR="#000000"
+  BG_COLOR="#ffffff"
+  
+  # Strings for the preview
+  currencies="₿$€₣₺₱£₽₹₩¥"
+  lowercase_greek_alphabet="αβγδεζηθικλμνξοπρστυφχψω"
+  lowercase_latin_alphabet="abcdefghijklmnopqrstuvwxyz"
+  numbers="1234567890"
+  symbols="!@#%%^&*()-_+=\{\}[]\\|:;\"<>,.?/~\`´"
+  uppercase_greek_alphabet="ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩ"
+  uppercase_latin_alphabet="ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+
+  # Text to display
+  PREVIEW_TEXT="{}\n\n${numbers}\n${uppercase_latin_alphabet}\n${lowercase_latin_alphabet}\n${uppercase_greek_alphabet}\n${lowercase_greek_alphabet}\n${currencies}\n${symbols}"
+
+  # Override defaults if it has an argument from the command line
+  [[ $INPUT_FONT_SIZE != "" ]] && FONT_SIZE=$INPUT_FONT_SIZE
+  [[ $INPUT_BG_COLOR != "" ]] && BG_COLOR="$INPUT_BG_COLOR"
+  [[ $INPUT_FG_COLOR != "" ]] && FG_COLOR="$INPUT_FG_COLOR"
+  [[ $INPUT_PREVIEW_TEXT != "" ]] && PREVIEW_TEXT="$INPUT_PREVIEW_TEXT"
+}
+
+parse_arguments $@
+set_defaults
 main
