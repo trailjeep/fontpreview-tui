@@ -24,14 +24,16 @@ function get_preview_command(){
   case "$TERMINAL" in
 
       konsole) # -----------------------------------------------------------------------------------------------------------------------------------------------------------------
-        if check_dependencie "chafa" ; then
+        if check_dependencie "ueberzugpp" ; then 
+           preview_command="ueberzugpp cmd -s \$SOCKET -i fzfpreview -a add -x \$X -y '1' --max-width \$max_width --max-height \$max_height -f \$FILE" # Passing ✓
+        elif check_dependencie "chafa" ; then
           if check_dependencie "libsixel-config" ; then
             preview_command="chafa -f sixels -s \${max_width}x\${min_width} \$FILE"                                                               # Passing ✓
           else
             preview_command="chafa -f iterm -s \${max_width}x\${min_width} \$FILE"                                                                # Passing ✓ (But is slow)
           fi
         else
-          preview_command="printf '\n\x1b[1;2;31mError: Unable to display images without \x1b[4mchafa\x1b[24m!\x1b[0m\n\n$PREVIEW_TEXT'"
+          preview_command="printf '\n\x1b[1;2;31mError: Unable to display images without \x1b[4mchafa or ueberzugpp\x1b[24m!\x1b[0m\n\n$PREVIEW_TEXT'"
         fi
       ;;
 
@@ -106,6 +108,8 @@ function main(){
 
   TERMINAL=$(get_terminal)
   PREVIEW_CMD=$(get_preview_command)
+
+  echo $PREVIEW_CMD
 
   if [[ $PREVIEW_CMD = ueberzugpp* ]] ; then
     # Call the cleanup function if some of the following actions happen.
