@@ -5,7 +5,7 @@ VERSION=0.2
 # Parse the arguments
 function parse_arguments(){
 
-  options=$(getopt -o hpv --long help,version,font-size:,bg-color:,fg-color:,preview-text: -- "$@")
+  options=$(getopt -o hv --long help,version,font-size:,bg-color:,fg-color:,preview-text: -- "$@")
   eval set -- "$options"
 
   [[ $? -ne 0 ]]  && echo "\x1b[1;31mError parsing arguments\x1b[0m" && exit 1
@@ -16,7 +16,7 @@ function parse_arguments(){
           --font-size) INPUT_FONT_SIZE=$2 ;;
           --bg-color) INPUT_BG_COLOR=$2 ;;
           --fg-color) INPUT_FG_COLOR=$2 ;;
-          -p|--preview-text) INPUT_PREVIEW_TEXT=$2 ;;
+          --preview-text) INPUT_PREVIEW_TEXT=$2 ;;
           -v|--version) printf "fontpreview-tui \x1b[1;32m%s\x1b[0m\n" $VERSION && exit 0 ;;
           --) break ;;
       esac
