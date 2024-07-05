@@ -1,13 +1,10 @@
 ![linux](https://img.shields.io/badge/Linux-FCC624?style=flat&&logo=linux&&logoColor=black)
 ![bash-shell-script](https://img.shields.io/badge/Shell_Script-293038?style=flat&&logo=gnubash&&logoColor=white)
-![gnu-make-gnumake](https://img.shields.io/badge/Gnu_Make-A42E2B?style=flat&&logo=gnu&&logoColor=white)
 ![terminal](https://img.shields.io/badge/Terminal-e0e0e0?style=flat&&labelColor=e0e0e0&&logo=gnometerminal&&logoColor=black)
 ![font-fontpreview](https://img.shields.io/badge/✨-Fonts-black?labelColor=black)
-![version](https://img.shields.io/badge/version-1.0-green)
+![version](https://img.shields.io/badge/version-0.2-green)
 ![x11-X11-X-Windows-System](https://img.shields.io/badge/X%20Window%20System-X11-orange)
 ![imagemagick-magick](https://img.shields.io/badge/ImageMagick-🪄-blue)
-![ueberzugpp-ueberzug](https://img.shields.io/badge/Ueberzugpp-C++-black)
-
 
 
 Fontpreview-TUI is a terminal base font preview shell script inspired by Fontpreview (https://github.com/sdushantha/fontpreview).
@@ -24,8 +21,22 @@ Fontpreview-TUI is a terminal base font preview shell script inspired by Fontpre
 
 - fzf 
 - magick 
-- ueberzugpp
 - xclip
+
+## Terminal specific dependencies
+
+### Konsole/Wezterm
+- Option 1
+  - _chafa_ 
+  - _libsixel_ (for increased speed) 
+- Option 2
+  - _ueberzugpp_
+
+### Kitty
+- no extra dependencies required.
+
+### Others
+- _ueberzugpp_
 
 # Installation
 
@@ -71,5 +82,4 @@ Make sure that the path you gave is in your shell paths.
 
 # TODO
 
-- Update image when the windows resizes
-- Implement the image display throught the kitty graphics protocol
+- Trigger image update when the windows resizes (ueberzugpp specific)
