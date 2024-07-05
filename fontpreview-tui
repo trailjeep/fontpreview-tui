@@ -1,16 +1,96 @@
-#!/bin/sh
+#!/bin/bash
+
+# Determine and set the terminal emulator
+get_terminal() {
+  if [ -n "$KONSOLE_VERSION" ]; then terminal="konsole"                                                     # Passing  ✓
+  elif [ -n "$GNOME_TERMINAL_SCREEN" ] || [ -n "$GNOME_TERMINAL_SERVICE" ]; then terminal="gnome-terminal"  # Unknown  ?
+  elif [ "$TERM_PROGRAM" = "iTerm.app" ]; then terminal="iterm"                                             # Unknown  ?
+  elif [ "$TERM_PROGRAM" = "Apple_Terminal" ]; then terminal="apple-terminal"                               # Unknown  ?
+  elif [ "$COLORTERM" = "truecolor" ] && [[ "$TERM" =~ "xterm-kitty" ]]; then terminal="kitty"              # Passing  ✓
+  elif [ "$COLORTERM" = "truecolor" ] && [[ "$TERM_PROGRAM" =~ "WezTerm" ]]; then terminal="wezterm"        # Passing  ✓
+  elif [[ "$TERM" =~ "rxvt" ]]; then terminal="rxvt"                                                        # Failling × (Defaults to xterm)
+  elif [[ "$TERM" =~ "wayst" ]]; then terminal="wayst"                                                      # Failling × (Defaults to xterm)
+  elif [[ "$TERM" =~ "xterm" ]]; then terminal="xterm"                                                      # Passing  ✓
+  elif [[ "$TERM" =~ "st" ]]; then terminal="st"                                                            # Passing  ✓
+  elif [[ "$TERM" =~ "linux" ]]; then terminal="linux-console"                                              # Passing  ✓
+  else terminal="unknown"
+  fi
+  echo $terminal
+}
+
+# Set the preview command for the specific terminal
+function get_preview_command(){
+
+  case "$TERMINAL" in
+
+      konsole) # -----------------------------------------------------------------------------------------------------------------------------------------------------------------
+        if check_dependencie "chafa" ; then
+          if check_dependencie "libsixel-config" ; then
+            preview_command="chafa -f sixels -s \${max_width}x\${min_width} \$FILE"                                                               # Passing ✓
+          else
+            preview_command="chafa -f iterm -s \${max_width}x\${min_width} \$FILE"                                                                # Passing ✓ (But is slow)
+          fi
+        else
+          preview_command="printf '\n\x1b[1;2;31mError: Unable to display images without \x1b[4mchafa\x1b[24m!\x1b[0m\n\n$PREVIEW_TEXT'"
+        fi
+      ;;
+
+      kitty) # -------------------------------------------------------------------------------------------------------------------------------------------------------------------
+        preview_command="kitty icat --clear --transfer-mode=memory --stdin=no --place=\${max_width}x\${max_width}@0x0 \$FILE" # Passing ✓
+      ;;
+
+      wezterm) # -----------------------------------------------------------------------------------------------------------------------------------------------------------------
+        if check_dependencie "ueberzugpp" ; then 
+           preview_command="ueberzugpp cmd -s \$SOCKET -i fzfpreview -a add -x \$X -y '1' --max-width \$max_width --max-height \$max_height -f \$FILE" # Passing ✓
+        elif check_dependencie "chafa" ; then
+          if check_dependencie "libsizel-config" ; then
+            preview_command="chafa -f sixels -O 9 -s \${max_width}x\${min_width} \$FILE"                                                               # Passing ✓
+          else
+            preview_command="chafa -f iterm -O 9 -s \${max_width}x\${min_width} \$FILE"                                                                # Passing ✓ (But is slow)
+          fi
+        else
+          preview_command="echo \$FILE && wezterm imgcat \$FILE"                                                                                    # Failling ×
+        fi
+      ;;
+
+      # iterm) # ------------------------------------------------------------------------------------------------------------------------------------------------------------------
+        # preview_command="Detected iTerm" 
+      # ;;
+
+      # apple-terminal) -----------------------------------------------------------------------------------------------------------------------------------------------------------
+        # preview_command="Detected Apple Terminal" 
+      # ;;
+      
+      linux-console) # ------------------------------------------------------------------------------------------------------------------------------------------------------------
+        preview_command="printf '\n\x1b[1;31mError: Unable to view fonts on \x1b[4mLinux Console\x1b[24m!\x1b[0m\n\n$PREVIEW_TEXT'"
+      ;;
+
+      *) # ------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+        if check_dependencie "ueberzugpp" ; then 
+          preview_command="ueberzugpp cmd -s \$SOCKET -i fzfpreview -a add -x \$X -y '1' --max-width \$max_width --max-height \$max_height -f \$FILE" # Passing ✓
+        else
+          preview_command="printf '\n\x1b[1;2;31mError: Unable to display images without \x1b[4mueberzugpp\x1b[24m!\x1b[0m\n\n$PREVIEW_TEXT'"
+        fi
+      ;;
+
+  esac
+  echo $preview_command
+}
 
 # Terminate uberzug process.
 cleanup() {
   ueberzugpp cmd -s "$SOCKET" -a exit
 }
 
-# Call the cleanup function if some of the following actions happen.
-trap cleanup HUP INT QUIT TERM EXIT
-
 # Checkig if needed dependencies are installed
+
+function check_dependencie(){
+  type -p "$1" &> /dev/null || return 1
+  return 0
+}
+
 function check_dependencies(){
-  dependencies=(xclip magick fzf ueberzugpp)
+  dependencies=(xclip magick fzf)
   for dependency in "${dependencies[@]}"; do
     type -p "$dependency" &>/dev/null || {
       printf "\n\x1b[1;2;31mError: Missing dependency\n\x1b[0mCould not find \x1b[1;3m'%s'\x1b[0m, is it installed?\n\n" "$dependency" >&2
@@ -19,10 +99,19 @@ function check_dependencies(){
   done
 }
 
-main(){
-
+function main(){
+  
   # Call function to verify if dependencies are installed
   check_dependencies
+
+  TERMINAL=$(get_terminal)
+  PREVIEW_CMD=$(get_preview_command)
+
+  if [[ $PREVIEW_CMD = ueberzugpp* ]] ; then
+    # Call the cleanup function if some of the following actions happen.
+    trap cleanup HUP INT QUIT TERM EXIT
+  fi
+
 
   # PATHS
   UEBERZUG_TMP_DIR="/tmp"
@@ -41,23 +130,25 @@ main(){
   lowercase_greek_alphabet="αβγδεζηθικλμνξοπρστυφχψω"
   lowercase_latin_alphabet="abcdefghijklmnopqrstuvwxyz"
   numbers="1234567890"
-  symbols="!@#\%^&*()-_+=\{\}[]\\|:;\"<>,.?/~\`´"
+  symbols="!@#%%^&*()-_+=\{\}[]\\|:;\"<>,.?/~\`´"
   uppercase_greek_alphabet="ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩ"
   uppercase_latin_alphabet="ABCDEFGHIJKLMNOPQRSTUVWXYZ"
   PREVIEW_TEXT="{}\n\n${numbers}\n${uppercase_latin_alphabet}\n${lowercase_latin_alphabet}\n${uppercase_greek_alphabet}\n${lowercase_greek_alphabet}\n${currencies}\n${symbols}"
 
 
-  # Create a file in tmp with a new UUID value
-  UB_PID_FILE="$UEBERZUG_TMP_DIR/.$(uuidgen)"
+  if [[ $PREVIEW_CMD = ueberzugpp* ]] ; then
+    # Create a file in tmp with a new UUID value
+    UB_PID_FILE="$UEBERZUG_TMP_DIR/.$(uuidgen)"
 
-  # Create a layer to display images on the terminal.
-  ueberzugpp layer --no-stdin --silent --use-escape-codes --pid-file "$UB_PID_FILE"
+    # Create a layer to display images on the terminal.
+    ueberzugpp layer --no-stdin --silent --use-escape-codes --pid-file "$UB_PID_FILE"
 
-  # Store the Ueberzug Process ID
-  UB_PID=$(cat "$UB_PID_FILE")
+    # Store the Ueberzug Process ID
+    UB_PID=$(cat "$UB_PID_FILE")
 
-  # Create unix socket for the uberzug process
-  export SOCKET="$UEBERZUG_TMP_DIR"/ueberzugpp-"$UB_PID".socket
+    # Create unix socket for the uberzug process
+    export SOCKET="$UEBERZUG_TMP_DIR"/ueberzugpp-"$UB_PID".socket
+  fi
 
 
   # If preview path does not exist creat it!
@@ -78,12 +169,15 @@ main(){
     [ -z \"\$FZF_PREVIEW_LINES\" ] && max_height=\$((\$(tput lines) - 8)) || max_height=\$FZF_PREVIEW_LINES
 
     magick -size $SIZE xc:'$BG_COLOR' -gravity center -pointsize $FONT_SIZE -font \$FONT -fill '$FG_COLOR' -annotate +0+0 '$PREVIEW_TEXT' -flatten \$FILE
-    ueberzugpp cmd -s $SOCKET -i fzfpreview -a add -x \$X -y '1' --max-width \$max_width --max-height \$max_height -f \$FILE
+    $PREVIEW_CMD
+    # ueberzugpp cmd -s $SOCKET -i fzfpreview -a add -x \$X -y '1' --max-width \$max_width --max-height \$max_height -f \$FILE
   ")
 
 
   # Exit ueberzugpp layer
-  ueberzugpp cmd -s "$SOCKET" -a exit
+  if [[ $PREVIEW_CMD = ueberzugpp* ]] ; then
+    ueberzugpp cmd -s "$SOCKET" -a exit
+  fi
 	printf "$font" | xclip -selection clipboard
 }
 
