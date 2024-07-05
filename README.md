@@ -1,5 +1,3 @@
-# Fontpreview TUI
-
 ![linux](https://img.shields.io/badge/Linux-FCC624?style=flat&&logo=linux&&logoColor=black)
 ![bash-shell-script](https://img.shields.io/badge/Shell_Script-293038?style=flat&&logo=gnubash&&logoColor=white)
 ![gnu-make-gnumake](https://img.shields.io/badge/Gnu_Make-A42E2B?style=flat&&logo=gnu&&logoColor=white)
