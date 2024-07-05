@@ -1,3 +1,5 @@
+![Logo](/assets/fontpreview-tui_logo.png)
+
 ![linux](https://img.shields.io/badge/Linux-FCC624?style=flat&&logo=linux&&logoColor=black)
 ![bash-shell-script](https://img.shields.io/badge/Shell_Script-293038?style=flat&&logo=gnubash&&logoColor=white)
 ![terminal](https://img.shields.io/badge/Terminal-e0e0e0?style=flat&&labelColor=e0e0e0&&logo=gnometerminal&&logoColor=black)
@@ -11,9 +13,13 @@ Fontpreview-TUI is a terminal base font preview shell script inspired by Fontpre
 
 # Functionalities
 
-- Preview fonts
-- Search for font
-- Navigate through fonts 
+- [x] Preview fonts
+- [x] Search for font
+- [x] Navigate through fonts
+- [x] Costum preview text and fontsize
+- [x] Costum background and foregound colors
+- [ ] System agnostic clipboard interaction  
+- [ ] Trigger image update when the windows resizes (ueberzugpp specific)
 
 ![Demo](/assets/demo.gif "Demo")
 
@@ -62,11 +68,6 @@ Since it is a shell script you just need to edit it directly.
 
 # FAQ
 
-### I have made some changes in text and colors, why isn't showing?
-
-It is probably related to the way uberzugpp works, try to go to the .cache/ueberzugpp/ directory and delete
-all the files inside related to the fonts or delete just them all, ueberzugpp will generate them again.
-
 ### Why some symbols don't show on some fonts?
 
 I believe its because those symbols are not defined in those fonts.
@@ -78,8 +79,3 @@ I am having some problems detecting the signal of windows changes. It is on the 
 ### I have installed it locally why does it says the command was not found?
 
 Make sure that the path you gave is in your shell paths.
-
-
-# TODO
-
-- Trigger image update when the windows resizes (ueberzugpp specific)
