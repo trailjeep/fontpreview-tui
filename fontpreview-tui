@@ -13,11 +13,11 @@ function parse_arguments(){
   while true; do
       case "$1" in
           -h|--help) show_help && exit 0 ;;
-          --font-size) INPUT_FONT_SIZE=$2 ;;
+          -v|--version) printf "fontpreview-tui \x1b[1;32m%s\x1b[0m\n" $VERSION && exit 0 ;;
           --bg-color) INPUT_BG_COLOR=$2 ;;
           --fg-color) INPUT_FG_COLOR=$2 ;;
+          --font-size) INPUT_FONT_SIZE=$2 ;;
           --preview-text) INPUT_PREVIEW_TEXT=$2 ;;
-          -v|--version) printf "fontpreview-tui \x1b[1;32m%s\x1b[0m\n" $VERSION && exit 0 ;;
           --) break ;;
       esac
       shift
@@ -37,15 +37,15 @@ function show_help(){
   ██║     ╚██████╔╝██║ ╚████║   ██║   ██║     ██║  ██║███████╗ ╚████╔╝ ██║███████╗╚███╔███╔╝      ██║   ╚██████╔╝██║
   ╚═╝      ╚═════╝ ╚═╝  ╚═══╝   ╚═╝   ╚═╝     ╚═╝  ╚═╝╚══════╝  ╚═══╝  ╚═╝╚══════╝ ╚══╝╚══╝       ╚═╝    ╚═════╝ ╚═╝
 
-  Minimal command line tool that allows to visualize fonts inside the terminal and copy the selected font to the clipboard. 
+  Minimal command line tool to visualize fonts inside the terminal and copy the selected font to the clipboard. 
    
   optional arguments:
      -h, --help            show this help message and exit
-     --font-size           set font size
+     -v, --version         show the version of fontpreview-tui you are using
      --bg-color            set background color of the font preview (hexadecimal)
      --fg-color            set foreground color of the font preview (hexadecimal)
-     -p, --preview-text    set preview text that should be displayed in the font preview window
-     -v, --version         show the version of fontpreview-tui you are using
+     --font-size           set font size
+     --preview-text        set preview text that should be displayed in the font preview window
   "
 }
 
