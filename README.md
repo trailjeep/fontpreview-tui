@@ -19,7 +19,7 @@ Fontpreview-TUI is a terminal base font preview shell script inspired by Fontpre
 - [x] Costum preview text and fontsize
 - [x] Costum background and foregound colors
 - [ ] System agnostic clipboard interaction  
-- [ ] Trigger image update when the windows resizes (ueberzugpp specific)
+- [ ] Trigger image update when the windows resizes
 
 # Demos
 
