@@ -1,6 +1,6 @@
 #!/bin/bash
 
-VERSION=0.2
+VERSION=0.3
 
 # Parse the arguments
 function parse_arguments(){
@@ -128,6 +128,16 @@ function get_preview_command(){
   echo $preview_command
 }
 
+function copy(){
+  font=$1
+  case $XDG_SESSION_TYPE in
+    x11) if check_dependencie "xclip" ; then echo $font | xclip -selection clipboard ; fi ;;
+    wayland) if check_dependencie "wl-copy" ; then wl-copy $font ; fi ;;
+    *) printf "\x1b[1;2;31mError: Unable to detect display server.\x1b[0m\nYour current \$XDG_SESSION_TYPE = $XDG_SESSION_TYPE\n\x1b[2mCompatible ones: [x11, wayland]\x1b[0m\n\n"
+  esac
+
+}
+
 
 
 # Terminate uberzug process.
@@ -135,13 +145,14 @@ cleanup() {
   ueberzugpp cmd -s "$SOCKET" -a exit
 }
 
-# Checkig if needed dependencies are installed
 
+# Check for a specific dependencie
 function check_dependencie(){
   type -p "$1" &> /dev/null || return 1
   return 0
 }
 
+# Checkig if needed dependencies are installed
 function check_dependencies(){
   dependencies=(xclip magick fzf)
   for dependency in "${dependencies[@]}"; do
@@ -211,8 +222,8 @@ function main(){
     ueberzugpp cmd -s "$SOCKET" -a exit
   fi
 
-  # Get font to clipboard
-	printf "$font" | xclip -selection clipboard
+  # Copy font to clipboard
+  copy $font
 }
 
 function set_defaults(){
