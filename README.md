@@ -4,8 +4,7 @@
 ![bash-shell-script](https://img.shields.io/badge/Shell_Script-293038?style=flat&&logo=gnubash&&logoColor=white)
 ![terminal](https://img.shields.io/badge/Terminal-e0e0e0?style=flat&&labelColor=e0e0e0&&logo=gnometerminal&&logoColor=black)
 ![font-fontpreview](https://img.shields.io/badge/✨-Fonts-black?labelColor=black)
-![version](https://img.shields.io/badge/version-0.3-green)
-![x11-X11-X-Windows-System](https://img.shields.io/badge/X%20Window%20System-X11-orange)
+![version](https://img.shields.io/badge/version-0.3-orange)
 ![imagemagick-magick](https://img.shields.io/badge/ImageMagick-🪄-blue)
 
 
