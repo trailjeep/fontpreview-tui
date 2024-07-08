@@ -33,7 +33,16 @@ Fontpreview-TUI is a terminal base font preview shell script inspired by Fontpre
 
 - fzf 
 - magick 
+
+## Computer display server protocol
+
+### X11
+
 - xclip
+
+### Wayland
+
+- wl-clipboard
 
 ## Terminal specific dependencies
 
