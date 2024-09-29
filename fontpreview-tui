@@ -1,11 +1,11 @@
 #!/bin/bash
 
-VERSION=0.3
+VERSION=0.4
 
 # Parse the arguments
 function parse_arguments(){
 
-  options=$(getopt -o hv --long help,version,font-size:,bg-color:,fg-color:,preview-text: -- "$@")
+  options=$(getopt -o hv --long help,version,example:,font-size:,bg-color:,fg-color:,preview-text: -- "$@")
   eval set -- "$options"
 
   [[ $? -ne 0 ]]  && echo "\x1b[1;31mError parsing arguments\x1b[0m" && exit 1
@@ -18,6 +18,7 @@ function parse_arguments(){
           --fg-color) INPUT_FG_COLOR=$2 ;;
           --font-size) INPUT_FONT_SIZE=$2 ;;
           --preview-text) INPUT_PREVIEW_TEXT=$2 ;;
+          --example) INPUT_EXAMPLE=$2 ;;
           --) break ;;
       esac
       shift
@@ -43,6 +44,7 @@ function show_help(){
      -h, --help            show this help message and exit
      -v, --version         show the version of fontpreview-tui you are using
      --bg-color            set background color of the font preview (hexadecimal)
+     --example             select the preview text that should be displayed from builtin examples [1-3]
      --fg-color            set foreground color of the font preview (hexadecimal)
      --font-size           set font size
      --preview-text        set preview text that should be displayed in the font preview window
@@ -136,6 +138,11 @@ function copy(){
     *) printf "\x1b[1;2;31mError: Unable to detect display server.\x1b[0m\nYour current \$XDG_SESSION_TYPE = $XDG_SESSION_TYPE\n\x1b[2mCompatible ones: [x11, wayland]\x1b[0m\n\n"
   esac
 
+}
+
+function error(){
+  printf "\n\x1b[1;2;31mError: $1\n\n"
+  exit 1
 }
 
 
@@ -251,7 +258,19 @@ function set_defaults(){
   [[ $INPUT_FONT_SIZE != "" ]] && FONT_SIZE=$INPUT_FONT_SIZE
   [[ $INPUT_BG_COLOR != "" ]] && BG_COLOR="$INPUT_BG_COLOR"
   [[ $INPUT_FG_COLOR != "" ]] && FG_COLOR="$INPUT_FG_COLOR"
+
+  [[ $INPUT_PREVIEW_TEXT != "" ]] && [[ $INPUT_EXAMPLE != "" ]] && error "--preview-text and --example can be used at the same time!"
+
   [[ $INPUT_PREVIEW_TEXT != "" ]] && PREVIEW_TEXT="$INPUT_PREVIEW_TEXT"
+
+  if [[ $INPUT_EXAMPLE != "" ]] ; then 
+    case $INPUT_EXAMPLE in
+      1) PREVIEW_TEXT="The quick brown fox\njumps over the lazy dog" ;;
+      2) PREVIEW_TEXT="UNIX is basically a simple\n operating system, but you\n have to be a genius to\n understand the simplicity." ;;
+      3) PREVIEW_TEXT="Fontpreview-TUI $VERSION" ;;
+      *) error "Examples must be beetween [1-3]" && exit 1 ;;
+    esac
+  fi
 }
 
 parse_arguments $@
