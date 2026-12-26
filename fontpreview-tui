@@ -133,8 +133,8 @@ function get_preview_command(){
 function copy(){
   font=$1
   case $XDG_SESSION_TYPE in
-    x11) if check_dependencie "xclip" ; then echo $font | xclip -selection clipboard ; fi ;;
-    wayland) if check_dependencie "wl-copy" ; then wl-copy $font ; fi ;;
+    x11) if check_dependencie "xclip" ; then echo "$font" | xclip -selection clipboard >/dev/null 2>&1 </dev/null ; fi ;;
+    wayland) if check_dependencie "wl-copy" ; then wl-copy "$font" </dev/null >/dev/null 2>&1 ; fi ;;
     *) printf "\x1b[1;2;31mError: Unable to detect display server.\x1b[0m\nYour current \$XDG_SESSION_TYPE = $XDG_SESSION_TYPE\n\x1b[2mCompatible ones: [x11, wayland]\x1b[0m\n\n"
   esac
 
@@ -223,6 +223,8 @@ function main(){
     $PREVIEW_CMD
   ")
 
+  # ESC/Ctrl-C aborts fzf with empty $font -> exit cleanly, skip copy
+  [[ -n "$font" ]] || exit 130
 
   # Exit ueberzugpp layer
   if [[ $PREVIEW_CMD = ueberzugpp* ]] ; then
@@ -230,7 +232,7 @@ function main(){
   fi
 
   # Copy font to clipboard
-  copy $font
+  copy "$font"
 }
 
 function set_defaults(){
